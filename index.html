@@ -210,6 +210,13 @@ main{margin:0 auto 0 0}
 @media (max-width:820px){.gl{display:none}.gs{display:inline}.groups{padding:6px 8px 0}.groups .pcrq{padding:4px 11px}}
 @media print{.gnav{display:none}}
 .aviso{margin:8px auto;max-width:1100px;padding:10px 14px;border:1px solid var(--warn);background:var(--warn-soft);border-radius:8px;font-size:.92rem;line-height:1.4}.aviso button{margin-left:8px;padding:4px 12px;border-radius:6px;border:1px solid var(--warn);background:var(--panel);color:inherit;cursor:pointer}.rodape{max-width:1100px;margin:24px auto 90px;padding:10px 14px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line,#ccc)}
+.rap-q{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin:6px 0 4px;background:var(--card);color:var(--ink)}
+.rap-g{margin:16px 0 6px;font-size:15px}
+.rap-chips{display:flex;flex-wrap:wrap;gap:8px}
+.rap-chip{display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:99px;text-decoration:none;color:var(--ink);background:var(--card);font-size:14px}
+.rap-chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rap-card textarea{width:100%;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.rap-lk{text-decoration:none}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f7a80">
@@ -252,6 +259,7 @@ main{margin:0 auto 0 0}
   <div class="tabs" role="tablist">
     <div class="tgrp" data-g="atend">
       <button role="tab" id="tab-fichas" aria-selected="true">Fichas</button>
+      <button role="tab" class="ltab" data-h="rapida" aria-selected="false">⚡ Ficha rápida</button>
       <a class="extab" href="#guia-atb" title="Guia de antibióticos: escalonar, descalonar, por infecção">💊 Guia ATB</a>
       <button role="tab" id="tab-flow" aria-selected="false">Fluxogramas</button>
       <button role="tab" id="tab-proto" aria-selected="false">Pré-natal e protocolos</button>
@@ -3201,6 +3209,376 @@ RX de controle: ___. Intercorrências: ___.`
 function procNoteCard(id){ if(!PROC_NOTE[id]) return ''; return `<details class="card pront"><summary><h3 style="display:inline">Registro do procedimento</h3> <span class="note">modelo para o prontuário</span></summary><textarea id="pn-ta" rows="16" spellcheck="false">${PROC_NOTE[id]().replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea><div class="pront-bt"><button type="button" class="cp2" id="pn-cp">Copiar</button></div></details>`; }
 function wireProcNote(){const ta=document.getElementById('pn-ta'); if(!ta) return; document.getElementById('pn-cp').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(ta.value);b.textContent='Copiado';}catch(_){ta.select();b.textContent='Selecione e copie';}setTimeout(()=>b.textContent='Copiar',1800);});}
 
+/* Ficha rápida — modelos curtos para atendimento de demanda (texto próprio do projeto).
+   Receitas pela REMUME de Goioerê 2022. Doses tiradas das fichas (conferidas no WeMEDS),
+   exceto as marcadas [NÃO CONFERIDA]. Tudo é convertido para CAIXA ALTA na tela. */
+const RAP_SV='PA ___X___ MMHG | FC ___ BPM | FR ___ IRPM | SATO2 ___% | TAX ___ °C';
+const RAP_GERAL='BEG, LOC, CORADO, HIDRATADO, ACIANÓTICO, ANICTÉRICO.';
+const RAPIDA=[
+{id:'resfriado',n:'Resfriado / IVAS viral',g:'Respiratório',f:8,t:`S: CORIZA, ESPIRROS, DOR DE GARGANTA LEVE E TOSSE HÁ ___ DIAS. FEBRE ___. NEGA DISPNEIA. ALERGIAS: ___.
+O: ${RAP_GERAL} ${RAP_SV}
+OROFARINGE HIPEREMIADA, SEM EXSUDATO. OTOSCOPIA SEM ALTERAÇÕES. AR: MV+ SEM RA.
+A: RESFRIADO COMUM / IVAS VIRAL (J00).
+P: SINTOMÁTICOS, HIDRATAÇÃO, LAVAGEM NASAL. SEM INDICAÇÃO DE ANTIBIÓTICO.
+RECEITA (SIMPLES):
+1) DIPIRONA 500 MG — 2 CP VO DE 6/6 H SE DOR OU FEBRE, POR ATÉ 5 DIAS.
+   (ALERGIA À DIPIRONA: PARACETAMOL 500 MG — 1 A 2 CP VO DE 6/6 H.)
+2) CLORETO DE SÓDIO 0,9% SOLUÇÃO NASAL — 2 A 4 JATOS EM CADA NARINA, 4 A 6X/DIA.
+RETORNO: FALTA DE AR, FEBRE POR MAIS DE 3 DIAS, PIORA APÓS MELHORA, NÃO CONSEGUIR ENGOLIR.`},
+{id:'faringite',n:'Faringoamigdalite bacteriana',g:'Respiratório',f:8,t:`S: DOR DE GARGANTA E FEBRE HÁ ___ DIAS, SEM CORIZA E SEM TOSSE. ALERGIA À PENICILINA: ___.
+O: ${RAP_GERAL} ${RAP_SV}
+AMÍGDALAS HIPERTROFIADAS COM EXSUDATO, LINFONODOS CERVICAIS ANTERIORES DOLOROSOS. SEM TRISMO, SEM DESVIO DE ÚVULA.
+CENTOR/MCISAAC: ___.
+A: FARINGOAMIGDALITE ESTREPTOCÓCICA PROVÁVEL (J03.0).
+P: ANTIBIÓTICO + SINTOMÁTICOS.
+RECEITA (ANTIMICROBIANO, 2 VIAS):
+1) BENZILPENICILINA BENZATINA 1.200.000 UI — IM, DOSE ÚNICA, NA UNIDADE.
+   OU AMOXICILINA 500 MG — 1 CÁPS VO DE 8/8 H POR 10 DIAS (30 CÁPS).
+   ALERGIA À PENICILINA: AZITROMICINA 500 MG — 1 CP VO 1X/DIA POR 5 DIAS (5 CP).
+2) DIPIRONA 500 MG — 2 CP VO DE 6/6 H SE DOR OU FEBRE.
+RETORNO: NÃO CONSEGUIR ENGOLIR SALIVA, BOCA QUE NÃO ABRE, VOZ ABAFADA, FALTA DE AR, FEBRE APÓS 48 H DE ANTIBIÓTICO.`},
+{id:'sinusite',n:'Rinossinusite aguda',g:'Respiratório',f:8,t:`S: CEFALEIA E DOR EM SEIOS DA FACE COM SECREÇÃO NASAL HÁ ___ DIAS, PIORA À NOITE. FEBRE ___. ALERGIAS: ___.
+O: ${RAP_GERAL} ${RAP_SV}
+DOR À PALPAÇÃO DE SEIOS DA FACE. SEM EDEMA PERIORBITÁRIO, MOVIMENTOS OCULARES PRESERVADOS. SEM RIGIDEZ DE NUCA.
+A: RINOSSINUSITE AGUDA PROVAVELMENTE VIRAL (J01.9).
+P: LAVAGEM NASAL, CORTICOIDE NASAL, ANALGESIA. SEM ANTIBIÓTICO (< 10 DIAS, SEM PIORA APÓS MELHORA, SEM FEBRE ≥ 39 °C).
+RECEITA (SIMPLES):
+1) CLORETO DE SÓDIO 0,9% SOLUÇÃO NASAL — LAVAGEM NASAL 4 A 6X/DIA.
+2) BUDESONIDA 32 MCG SPRAY NASAL — 2 JATOS EM CADA NARINA 1X/DIA POR 14 DIAS. [NÃO CONFERIDA]
+3) DIPIRONA 500 MG — 2 CP VO DE 6/6 H SE DOR.
+SE BACTERIANA (> 10 DIAS, PIORA APÓS MELHORA OU FEBRE ≥ 39 °C + SECREÇÃO PURULENTA 3–4 DIAS):
+   AMOXICILINA 500 MG — 1 CÁPS VO DE 8/8 H POR 7 DIAS (21 CÁPS) — RECEITA DE ANTIMICROBIANO, 2 VIAS.
+RETORNO: INCHAÇO OU VERMELHIDÃO AO REDOR DOS OLHOS, ALTERAÇÃO DA VISÃO, DOR DE CABEÇA FORTE, RIGIDEZ DE NUCA, FEBRE ALTA.`},
+{id:'otite',n:'Otite média aguda (adulto)',g:'Respiratório',f:9,t:`S: OTALGIA ___ HÁ ___ DIAS, FEBRE ___. HIPOACUSIA ___. ALERGIAS: ___.
+O: ${RAP_GERAL} ${RAP_SV}
+OTOSCOPIA: MEMBRANA TIMPÂNICA ___ HIPEREMIADA E ABAULADA. SEM DOR OU ABAULAMENTO RETROAURICULAR. SEM PARALISIA FACIAL.
+A: OTITE MÉDIA AGUDA (H66.9).
+P: ANTIBIÓTICO E ANALGESIA. SEM GOTAS OTOLÓGICAS (TÍMPANO ÍNTEGRO).
+RECEITA (ANTIMICROBIANO, 2 VIAS):
+1) AMOXICILINA 500 MG — 1 CÁPS VO DE 8/8 H POR 7 DIAS (21 CÁPS).
+   ALERGIA À PENICILINA: AZITROMICINA 500 MG — 1 CP VO 1X/DIA POR 3 DIAS. [NÃO CONFERIDA]
+2) DIPIRONA 500 MG — 2 CP VO DE 6/6 H SE DOR.
+RETORNO: SEM MELHORA EM 48–72 H, INCHAÇO ATRÁS DA ORELHA, BOCA TORTA OU FRAQUEZA NA FACE, RIGIDEZ DE NUCA, SONOLÊNCIA.`},
+{id:'conjuntivite',n:'Conjuntivite',g:'Olhos e pele',f:10,t:`S: OLHO VERMELHO ___ HÁ ___ DIAS, COM SECREÇÃO ___ (AQUOSA / PURULENTA), PÁLPEBRAS COLADAS PELA MANHÃ ___. NEGA DOR INTENSA, BAIXA DA VISÃO E FOTOFOBIA. USO DE LENTE DE CONTATO: ___.
+O: ${RAP_GERAL}
+HIPEREMIA CONJUNTIVAL ___, SECREÇÃO ___. ACUIDADE VISUAL PRESERVADA. PUPILAS ISOFOTORREAGENTES. CÓRNEA TRANSPARENTE.
+A: CONJUNTIVITE ___ (VIRAL / BACTERIANA) (H10.9).
+P: HIGIENE, COMPRESSAS FRIAS. COLÍRIO ANTIBIÓTICO SÓ SE BACTERIANA.
+RECEITA:
+1) SORO FISIOLÓGICO 0,9% — LAVAR OS OLHOS 4X/DIA E COMPRESSAS FRIAS.
+SE BACTERIANA (ANTIMICROBIANO, 2 VIAS):
+2) GENTAMICINA 5 MG/ML COLÍRIO — 1 GOTA NO OLHO AFETADO DE 4/4 H POR 2 DIAS, DEPOIS DE 6/6 H ATÉ COMPLETAR 7 DIAS. [NÃO CONFERIDA]
+NÃO USAR COLÍRIO COM CORTICOIDE OU ANESTÉSICO.
+RETORNO: PIORA DA VISÃO, DOR FORTE NO OLHO, LUZ INCOMODANDO MUITO, SEM MELHORA EM 3 DIAS. TOALHA INDIVIDUAL, LAVAR AS MÃOS.`},
+{id:'tosse',n:'Tosse aguda',g:'Respiratório',f:11,t:`S: TOSSE ___ (SECA / PRODUTIVA) HÁ ___ DIAS, APÓS QUADRO GRIPAL. NEGA DISPNEIA, FEBRE PERSISTENTE, HEMOPTISE E PERDA DE PESO.
+O: ${RAP_GERAL} ${RAP_SV}
+AR: MV+ BILATERAL, SEM RUÍDOS ADVENTÍCIOS, SEM ESFORÇO RESPIRATÓRIO.
+A: TOSSE AGUDA PÓS-INFECCIOSA (R05).
+P: SINTOMÁTICOS. SEM ANTIBIÓTICO (SEM SINAIS DE PNEUMONIA).
+RECEITA (SIMPLES):
+1) MEL — 1 COLHER DE CHÁ À NOITE (NUNCA EM MENOR DE 1 ANO).
+2) CLORETO DE SÓDIO 0,9% SOLUÇÃO NASAL — LAVAGEM NASAL VÁRIAS VEZES AO DIA.
+3) DIPIRONA 500 MG — 2 CP VO DE 6/6 H SE DOR OU FEBRE.
+ORIENTO QUE A TOSSE PODE DURAR ATÉ 3 SEMANAS. TOSSE > 3 SEMANAS: BAAR (TB).
+RETORNO: FALTA DE AR, FEBRE POR MAIS DE 3 DIAS, SANGUE NO ESCARRO, DOR NO PEITO.`},
+{id:'cistite',n:'Cistite (mulher)',g:'Urinário e abdome',f:6,t:`S: DISÚRIA, POLACIÚRIA E URGÊNCIA HÁ ___ DIAS. NEGA FEBRE, DOR LOMBAR, VÔMITOS E CORRIMENTO. DUM ___ (GESTAÇÃO: ___). ALERGIAS: ___.
+O: ${RAP_GERAL} ${RAP_SV}
+ABDOME: DOR LEVE EM HIPOGÁSTRIO, GIORDANO NEGATIVO BILATERAL.
+A: CISTITE NÃO COMPLICADA (N30.0).
+P: ANTIBIÓTICO VO, HIDRATAÇÃO. SEM UROCULTURA (CISTITE NÃO COMPLICADA).
+RECEITA (ANTIMICROBIANO, 2 VIAS):
+1) NITROFURANTOÍNA 100 MG — 1 CÁPS VO DE 6/6 H POR 5 DIAS, COM ALIMENTO (20 CÁPS).
+   OU CEFALEXINA 500 MG — 1 CP VO DE 6/6 H POR 5 A 7 DIAS (28 CP).
+2) FENAZOPIRIDINA 200 MG (COMPRA) — 1 DRÁGEA VO DE 8/8 H POR 2 DIAS SE ARDÊNCIA (COLORE A URINA).
+RETORNO: FEBRE, DOR LOMBAR, VÔMITOS OU SEM MELHORA EM 48 H.`},
+{id:'diarreia',n:'Diarreia aguda (adulto)',g:'Urinário e abdome',f:1,t:`S: DIARREIA LÍQUIDA HÁ ___ DIAS, ___ EVACUAÇÕES/DIA, SEM SANGUE OU MUCO. VÔMITOS ___. ACEITA VIA ORAL. NEGA FEBRE ALTA E DOR ABDOMINAL INTENSA.
+O: ${RAP_GERAL} ${RAP_SV}
+MUCOSAS ÚMIDAS, TEC < 2 S. ABDOME: RHA AUMENTADOS, FLÁCIDO, INDOLOR, SEM PERITONISMO.
+A: GASTROENTERITE AGUDA SEM DESIDRATAÇÃO — PLANO A (A09).
+P: HIDRATAÇÃO ORAL, MANTER ALIMENTAÇÃO.
+RECEITA (SIMPLES):
+1) SAIS PARA REIDRATAÇÃO ORAL — 5 ENVELOPES. DISSOLVER 1 ENVELOPE EM 1 L DE ÁGUA FILTRADA. BEBER À VONTADE E APÓS CADA EVACUAÇÃO.
+2) METOCLOPRAMIDA 10 MG — 1 CP VO DE 8/8 H SE NÁUSEA OU VÔMITO, POR ATÉ 3 DIAS.
+3) DIPIRONA 500 MG — 2 CP VO DE 6/6 H SE DOR OU FEBRE.
+RETORNO: SANGUE NAS FEZES, VÔMITOS QUE NÃO PARAM, URINAR POUCO, MUITA SEDE, SONOLÊNCIA, SEM MELHORA EM 48 H.`},
+{id:'dispepsia',n:'Epigastralgia / dispepsia',g:'Urinário e abdome',f:3,t:`S: DOR EM EPIGÁSTRIO EM QUEIMAÇÃO HÁ ___, RELAÇÃO COM ALIMENTAÇÃO ___. NEGA VÔMITOS PERSISTENTES, MELENA, HEMATÊMESE, DISFAGIA E PERDA DE PESO. USO DE AINE/ÁLCOOL: ___.
+O: ${RAP_GERAL} ${RAP_SV}
+ABDOME: PLANO, FLÁCIDO, RHA+, DOR LEVE À PALPAÇÃO DE EPIGÁSTRIO, SEM DEFESA, BLUMBERG E MURPHY NEGATIVOS.
+A: DISPEPSIA (K30). ___ (> 40 ANOS OU FATOR DE RISCO CV: ECG ___).
+P: IBP, ANTIÁCIDO, SUSPENDER AINE.
+RECEITA (SIMPLES):
+1) OMEPRAZOL 20 MG — 1 CÁPS VO EM JEJUM, 30 MIN ANTES DO CAFÉ, POR 4 SEMANAS (28 CÁPS).
+2) HIDRÓXIDO DE ALUMÍNIO SUSPENSÃO — 10 ML VO ATÉ 4X/DIA, 1 H APÓS AS REFEIÇÕES, SE QUEIMAÇÃO.
+ORIENTO EVITAR AINE, ÁLCOOL, TABACO E REFEIÇÕES VOLUMOSAS. > 60 ANOS COM SINTOMA NOVO OU SINAL DE ALARME: ENDOSCOPIA.
+RETORNO: DOR QUE PIORA OU MUDA DE LUGAR, FEBRE, VÔMITOS, FEZES PRETAS OU SANGUE.`},
+{id:'cefaleia',n:'Cefaleia (tensional / enxaqueca)',g:'Dor',f:20,t:`S: CEFALEIA ___ (HOLOCRANIANA EM APERTO / HEMICRANIANA PULSÁTIL) HÁ ___, INTENSIDADE ___/10. NÁUSEA ___, FOTOFOBIA ___. PADRÃO SEMELHANTE A CRISES ANTERIORES. NEGA INÍCIO SÚBITO, FEBRE, DÉFICIT FOCAL E TRAUMA.
+O: ${RAP_GERAL} ${RAP_SV}
+NEURO: VÍGIL, ORIENTADO, SEM DÉFICIT FOCAL, PUPILAS ISOFOTORREAGENTES, SEM RIGIDEZ DE NUCA.
+A: CEFALEIA PRIMÁRIA ___ (TENSIONAL G44.2 / ENXAQUECA G43.9), SEM SINAIS DE ALARME.
+P: ANALGESIA NA UNIDADE ___. ALTA COM SINTOMÁTICOS. DIÁRIO DA DOR. ≥ 4 CRISES/MÊS: PROFILAXIA NA UBS.
+RECEITA (SIMPLES):
+1) DIPIRONA 500 MG — 2 CP VO NO INÍCIO DA DOR, ATÉ DE 6/6 H.
+   OU IBUPROFENO 600 MG — 1 CP VO DE 8/8 H SE DOR, APÓS REFEIÇÃO, POR ATÉ 3 DIAS.
+2) METOCLOPRAMIDA 10 MG — 1 CP VO SE NÁUSEA, ATÉ DE 8/8 H.
+ORIENTO NÃO USAR ANALGÉSICO MAIS DE 10 DIAS NO MÊS.
+RETORNO: DOR SÚBITA E MUITO FORTE, FEBRE COM RIGIDEZ DE NUCA, FRAQUEZA OU DORMÊNCIA, ALTERAÇÃO DA FALA OU DA VISÃO, CONFUSÃO.`},
+{id:'lombalgia',n:'Lombalgia aguda',g:'Dor',f:21,t:`S: DOR LOMBAR HÁ ___ DIAS, APÓS ___, PIORA AO MOVIMENTO, SEM IRRADIAÇÃO ___. NEGA FEBRE, PERDA DE PESO, TRAUMA, ALTERAÇÃO URINÁRIA OU INTESTINAL E DORMÊNCIA EM SELA.
+O: ${RAP_GERAL} ${RAP_SV}
+DOR À PALPAÇÃO DE MUSCULATURA PARAVERTEBRAL LOMBAR, LASÈGUE NEGATIVO, FORÇA E SENSIBILIDADE PRESERVADAS EM MMII, REFLEXOS SIMÉTRICOS.
+A: LOMBALGIA MECÂNICA AGUDA (M54.5), SEM SINAIS DE ALARME.
+P: AINE CURTO, ANALGESIA, MANTER-SE ATIVO, CALOR LOCAL. SEM IMAGEM.
+RECEITA (SIMPLES):
+1) IBUPROFENO 600 MG — 1 CP VO DE 8/8 H APÓS REFEIÇÃO POR 5 DIAS (15 CP).
+2) DIPIRONA 500 MG — 2 CP VO DE 6/6 H SE DOR.
+ORIENTO CALOR LOCAL 20 MIN 3–4X/DIA, EVITAR REPOUSO NO LEITO.
+RETORNO: PERDA DE FORÇA, DORMÊNCIA NA REGIÃO GENITAL, NÃO CONSEGUIR URINAR OU PERDER URINA/FEZES, FEBRE.`},
+{id:'entorse',n:'Entorse de tornozelo',g:'Dor',f:22,t:`S: ENTORSE DE TORNOZELO ___ HÁ ___ (INVERSÃO). CONSEGUE APOIAR ___.
+O: ${RAP_GERAL}
+EDEMA ___ E DOR EM REGIÃO DE LIGAMENTO TALOFIBULAR ANTERIOR. OTTAWA: SEM DOR À PALPAÇÃO DA BORDA POSTERIOR/PONTA DOS MALÉOLOS, BASE DO 5º METATARSO E NAVICULAR; DÁ 4 PASSOS. PULSOS PEDIOSOS PRESENTES, SENSIBILIDADE PRESERVADA.
+A: ENTORSE DE TORNOZELO GRAU ___ (S93.4). OTTAWA NEGATIVO — SEM RX.
+P: GELO, ELEVAÇÃO, ENFAIXAMENTO, CARGA CONFORME TOLERÂNCIA.
+RECEITA (SIMPLES):
+1) IBUPROFENO 600 MG — 1 CP VO DE 8/8 H APÓS REFEIÇÃO POR 3 DIAS (10 CP).
+2) DIPIRONA 500 MG — 2 CP VO DE 6/6 H SE DOR.
+3) GELO 20 MIN DE 3/3 H POR 72 H, COM PANO; ELEVAR O MEMBRO; TORNOZELEIRA OU ENFAIXAMENTO.
+RETORNO: DOR QUE PIORA, NÃO CONSEGUIR APOIAR, PÉ FRIO OU DORMENTE. SEM MELHORA EM 7–10 DIAS: ORTOPEDIA.`},
+{id:'colica-renal',n:'Cólica renal (alta)',g:'Urinário e abdome',f:7,t:`S: DOR LOMBAR ___ EM CÓLICA, IRRADIANDO PARA ___, HÁ ___. NÁUSEA ___. HEMATÚRIA ___. NEGA FEBRE.
+O: ${RAP_GERAL} ${RAP_SV}
+GIORDANO POSITIVO À ___. ABDOME FLÁCIDO, SEM PERITONISMO. EAS: ___.
+A: CÓLICA RENAL (N23), SEM SINAIS DE INFECÇÃO. MEDICADO NA UNIDADE COM ___, COM MELHORA.
+P: ALTA COM AINE E ANALGESIA. COAR A URINA. USG DE RINS E VIAS URINÁRIAS ___.
+RECEITA (SIMPLES):
+1) DICLOFENACO SÓDICO 50 MG — 1 CP VO DE 8/8 H APÓS REFEIÇÃO POR 5 DIAS (15 CP).
+2) DIPIRONA 500 MG — 2 CP VO DE 6/6 H SE DOR.
+3) TANSULOSINA 0,4 MG (COMPRA) — 1 CÁPS À NOITE ATÉ ELIMINAR O CÁLCULO (MÁX. 4 SEMANAS) — SE CÁLCULO DISTAL 5–10 MM.
+ORIENTO BEBER 2,5–3 L DE ÁGUA/DIA.
+RETORNO: FEBRE, CALAFRIOS, VÔMITOS, DOR QUE NÃO PASSA, URINA MUITO REDUZIDA. > 10 MM OU SEM ELIMINAÇÃO EM 4 SEMANAS: UROLOGIA.`},
+{id:'alergia-pele',n:'Prurido / urticária / dermatite',g:'Olhos e pele',f:89,t:`S: LESÕES PRURIGINOSAS EM ___ HÁ ___ DIAS. CONTATO COM ___ / MEDICAÇÃO NOVA ___. NEGA FALTA DE AR, INCHAÇO DE LÁBIOS OU LÍNGUA, FEBRE E LESÕES EM MUCOSAS.
+O: ${RAP_GERAL} ${RAP_SV}
+PELE: ___ (PLACAS URTICARIFORMES / LESÕES ERITEMATODESCAMATIVAS) EM ___. SEM BOLHAS, SEM ACOMETIMENTO DE MUCOSAS. SEM ANGIOEDEMA. AR: MV+ SEM SIBILOS.
+A: ___ (URTICÁRIA AGUDA L50.9 / DERMATITE DE CONTATO L25.9).
+P: AFASTAR O AGENTE, ANTI-HISTAMÍNICO, CORTICOIDE TÓPICO SE ECZEMA, HIDRATAÇÃO DA PELE.
+RECEITA (SIMPLES):
+1) LORATADINA 10 MG — 1 CP VO 1X/DIA POR 7 DIAS (7 CP). [NÃO CONFERIDA]
+2) DEXCLORFENIRAMINA 2 MG — 1 CP VO À NOITE SE COCEIRA ATRAPALHAR O SONO, POR ATÉ 5 DIAS (EVITAR EM IDOSO). [NÃO CONFERIDA]
+3) SE ECZEMA (NÃO NA FACE): DEXAMETASONA 0,1% CREME — FINA CAMADA NAS LESÕES 2X/DIA POR 7 DIAS. [NÃO CONFERIDA]
+4) ÓLEO MINERAL 100% — USO TÓPICO: APLICAR NA PELE ÚMIDA APÓS O BANHO.
+RETORNO NA HORA: FALTA DE AR, INCHAÇO DE LÁBIOS, LÍNGUA OU OLHOS, BOLHAS, FERIDAS NA BOCA OU NOS OLHOS, FEBRE.`},
+{id:'escabiose',n:'Escabiose',g:'Olhos e pele',f:41,t:`S: PRURIDO NOTURNO HÁ ___ SEMANAS, CONTACTANTES COM QUADRO SEMELHANTE: ___. PESO: ___ KG.
+O: ${RAP_GERAL}
+PÁPULAS ESCORIADAS E TÚNEIS EM ESPAÇOS INTERDIGITAIS, PUNHOS, AXILAS, CINTURA ___. SEM CROSTAS MELICÉRICAS.
+A: ESCABIOSE (B86).
+P: TRATAR PACIENTE E TODOS OS CONTACTANTES NO MESMO DIA; REPETIR EM 7 DIAS. LAVAR ROUPAS DE CAMA E TOALHAS COM ÁGUA QUENTE.
+RECEITA (SIMPLES):
+1) PERMETRINA 5% LOÇÃO — 1 FRASCO POR PESSOA. APLICAR DO PESCOÇO AOS PÉS À NOITE, DEIXAR 8–14 H E LAVAR. REPETIR APÓS 7 DIAS.
+2) IVERMECTINA 6 MG — 200 MCG/KG VO DOSE ÚNICA EM JEJUM, REPETIR EM 7 DIAS (25–35 KG: 1 CP; 36–50 KG: 1½ CP; 51–65 KG: 2 CP; 66–79 KG: 2½ CP). NÃO USAR EM GESTANTE, LACTANTE E < 15 KG.
+3) DEXCLORFENIRAMINA 2 MG — 1 CP VO À NOITE SE COCEIRA, POR ATÉ 7 DIAS. [NÃO CONFERIDA]
+ORIENTO QUE A COCEIRA PODE DURAR 2–4 SEMANAS APÓS A CURA.
+RETORNO: FERIDAS COM PUS OU CROSTAS AMARELADAS, FEBRE.`},
+{id:'micose',n:'Micose de pele (tinha)',g:'Olhos e pele',f:40,t:`S: LESÃO PRURIGINOSA EM ___ HÁ ___ SEMANAS, COM CRESCIMENTO CENTRÍFUGO.
+O: ${RAP_GERAL}
+PLACA ERITEMATOSA ___ COM BORDA DESCAMATIVA ATIVA E CENTRO CLARO EM ___. SEM SINAIS DE INFECÇÃO SECUNDÁRIA.
+A: TINHA DO ___ (CORPO B35.4 / VIRILHA B35.6 / PÉ B35.3).
+P: ANTIFÚNGICO TÓPICO, MANTER 1–2 SEMANAS APÓS A CURA. EVITAR CREME COM CORTICOIDE.
+RECEITA (SIMPLES):
+1) MICONAZOL 2% CREME DERMATOLÓGICO — APLICAR NAS LESÕES 2X/DIA POR 4 SEMANAS.
+SE EXTENSA OU REFRATÁRIA: FLUCONAZOL 150 MG — 1 CÁPS VO 1X/SEMANA POR 2 A 4 SEMANAS.
+ORIENTO SECAR BEM DOBRAS E ENTRE OS DEDOS, ROUPAS DE ALGODÃO, NÃO COMPARTILHAR TOALHA.
+RETORNO: SEM MELHORA EM 4 SEMANAS, VERMELHIDÃO QUENTE QUE ESPALHA, PUS.`},
+{id:'candidiase',n:'Candidíase vulvovaginal',g:'Olhos e pele',f:40,t:`S: PRURIDO VULVAR E CORRIMENTO BRANCO GRUMOSO HÁ ___ DIAS, SEM ODOR. DUM ___ (GESTAÇÃO: ___). Nº DE EPISÓDIOS NO ANO: ___.
+O: ${RAP_GERAL}
+VULVA HIPEREMIADA, CONTEÚDO VAGINAL BRANCO GRUMOSO ___. SEM DOR PÉLVICA.
+A: CANDIDÍASE VULVOVAGINAL (B37.3).
+P: ANTIFÚNGICO. PARCEIRO SÓ SE SINTOMÁTICO.
+RECEITA (SIMPLES):
+1) FLUCONAZOL 150 MG — 1 CÁPS VO DOSE ÚNICA.
+   OU MICONAZOL 2% CREME VAGINAL — 1 APLICADOR À NOITE POR 7 DIAS (GESTANTE: SÓ ESTE).
+RETORNO: SEM MELHORA EM 7 DIAS, DOR PÉLVICA, FEBRE. ≥ 4 EPISÓDIOS/ANO: INVESTIGAR (DIABETES, HIV).`},
+{id:'pa-elevada',n:'PA elevada sem lesão de órgão-alvo',g:'Crônicos',f:47,t:`S: PA ELEVADA EM AFERIÇÃO ___, ASSINTOMÁTICO. HAS PRÉVIA ___, EM USO DE ___, ADESÃO ___. NEGA DOR TORÁCICA, DISPNEIA, CEFALEIA INTENSA, DÉFICIT FOCAL E ALTERAÇÃO VISUAL.
+O: ${RAP_GERAL} PA ___X___ MMHG (APÓS 30 MIN DE REPOUSO: ___X___) | FC ___ BPM | SATO2 ___%
+ACV: RCR 2T BNF. AR: MV+ SEM RA. NEURO: SEM DÉFICIT FOCAL.
+A: ELEVAÇÃO IMPORTANTE DA PA SEM LESÃO AGUDA DE ÓRGÃO-ALVO (I10).
+P: REPOUSO E REAVALIAÇÃO. AJUSTO MEDICAÇÃO CRÔNICA. RETORNO NA UBS EM ATÉ 7 DIAS. SEM NIFEDIPINO SUBLINGUAL.
+RECEITA (SIMPLES — USO CONTÍNUO, VÁLIDA 6 MESES):
+1) ___ (EX.: LOSARTANA 50 MG 1X/DIA — FARMÁCIA POPULAR; ANLODIPINO 5 MG 1X/DIA — REMUME).
+RETORNO NA HORA: DOR NO PEITO, FALTA DE AR, DOR DE CABEÇA FORTE, FRAQUEZA, ALTERAÇÃO DA FALA OU DA VISÃO.`},
+{id:'renovacao',n:'Renovação de receita (HAS / DM)',g:'Crônicos',f:48,t:`S: COMPARECE PARA RENOVAÇÃO DE RECEITA. HAS ___ / DM ___. EM USO DE: ___. ADESÃO ___. ASSINTOMÁTICO. NEGA DOR TORÁCICA, DISPNEIA, EDEMA, POLIÚRIA E HIPOGLICEMIAS.
+ÚLTIMOS EXAMES (DATA ___): HBA1C ___ | CR ___ | K ___ | LDL ___.
+O: ${RAP_GERAL} ${RAP_SV} | PESO ___ KG | HGT ___ MG/DL
+ACV: RCR 2T BNF. AR: MV+ SEM RA. MMII SEM EDEMA. PÉS: ___ (DM: PULSOS, MONOFILAMENTO).
+A: HAS ___ (I10) / DM2 ___ (E11.9) — CONTROLADA / NÃO CONTROLADA. META PA < 130/80; HBA1C < 7%.
+P: RENOVO MEDICAÇÕES DE USO CONTÍNUO. SOLICITO EXAMES ANUAIS (PACOTE HAS/DM). RETORNO EM ___ MESES.
+RECEITA (SIMPLES — USO CONTÍNUO, VÁLIDA 6 MESES):
+1) ___
+2) ___
+NA REMUME DE GOIOERÊ: ANLODIPINO 5, ATENOLOL 50, CARVEDILOL, ESPIRONOLACTONA 25, FUROSEMIDA 40, GLICLAZIDA 30, INSULINAS NPH/REGULAR, SINVASTATINA 20/40, AAS 100.
+FARMÁCIA POPULAR (GRÁTIS): LOSARTANA, CAPTOPRIL, ENALAPRIL, HIDROCLOROTIAZIDA, METFORMINA, GLIBENCLAMIDA.
+RETORNO: DOR NO PEITO, FALTA DE AR, INCHAÇO, GLICEMIA < 70 OU > 300.`},
+{id:'ansiedade',n:'Ansiedade / crise de pânico',g:'Crônicos',f:54,t:`S: EPISÓDIOS DE PALPITAÇÃO, FALTA DE AR, TREMOR E MEDO INTENSO, DE INÍCIO SÚBITO, PICO EM MINUTOS, HÁ ___. ___ CRISES/SEMANA. EVITA ___. USO DE CAFEÍNA/ÁLCOOL/SUBSTÂNCIAS: ___. IDEAÇÃO SUICIDA: NEGA / ___.
+O: ${RAP_GERAL} ${RAP_SV} | HGT ___
+ACV: RCR 2T BNF. AR: MV+ SEM RA. ECG ___ (SE DOR TORÁCICA OU PALPITAÇÃO). EEM: VÍGIL, ORIENTADO, ANSIOSO, SEM ALTERAÇÃO DE SENSOPERCEPÇÃO.
+A: ___ (ATAQUE DE PÂNICO F41.0 / TAG F41.1). CAUSA ORGÂNICA AFASTADA PELA CLÍNICA ___.
+P: PSICOEDUCAÇÃO E RESPIRAÇÃO LENTA. ENTREGUE ORIENTAÇÃO ESCRITA. ENCAMINHO PARA PSICOTERAPIA E SEGUIMENTO NA UBS.
+NA CRISE (NA UNIDADE): DIAZEPAM 5 MG VO DOSE ÚNICA, SE NECESSÁRIO.
+RECEITA (CONTROLE ESPECIAL C1, 2 VIAS — INÍCIO NA UBS):
+1) FLUOXETINA 20 MG — 1 CÁPS VO PELA MANHÃ (NO PÂNICO, INICIAR EM DIAS ALTERNADOS NA 1ª SEMANA). [NÃO CONFERIDA]
+ORIENTO QUE O REMÉDIO LEVA 2–4 SEMANAS PARA FAZER EFEITO E QUE NÃO DEVE SER SUSPENSO POR CONTA PRÓPRIA. REDUZIR CAFEÍNA E ÁLCOOL.
+RETORNO NA HORA: DOR NO PEITO DIFERENTE, DESMAIO, PENSAMENTOS DE SE MACHUCAR (CVV 188).`},
+{id:'vppb',n:'Tontura posicional (VPPB)',g:'Dor',f:70,t:`S: CRISES DE VERTIGEM ROTATÓRIA DE SEGUNDOS, DESENCADEADAS AO DEITAR, VIRAR NA CAMA OU OLHAR PARA CIMA, HÁ ___ DIAS, COM NÁUSEA. NEGA PERDA AUDITIVA, CEFALEIA, DIPLOPIA, DISARTRIA E FRAQUEZA.
+O: ${RAP_GERAL} ${RAP_SV}
+NEURO: SEM DÉFICIT FOCAL, MARCHA ___, SEM DISMETRIA. DIX-HALLPIKE POSITIVO À ___ (NISTAGMO VERTICAL PARA CIMA E TORCIONAL, COM LATÊNCIA, < 60 S, FATIGÁVEL).
+A: VPPB DE CANAL POSTERIOR ___ (H81.1).
+P: REALIZADA MANOBRA DE EPLEY ___ VEZES, COM MELHORA ___. SEM SUPRESSOR VESTIBULAR DE ROTINA. ENSINO MANOBRA DOMICILIAR.
+RECEITA (SIMPLES):
+1) DIMENIDRINATO 50 MG (COMPRA) — 1 CP VO DE 8/8 H SE NÁUSEA INTENSA, POR NO MÁXIMO 3 DIAS. [NÃO CONFERIDA]
+ORIENTO QUE PODE HAVER TONTURA LEVE POR ALGUNS DIAS.
+RETORNO: TONTURA CONTÍNUA, PERDA DE AUDIÇÃO, DOR DE CABEÇA FORTE, VISÃO DUPLA, FALA ENROLADA, FRAQUEZA, NÃO CONSEGUIR ANDAR. SEM MELHORA APÓS 3 MANOBRAS: ORL.`},
+{id:'hemorroida',n:'Doença hemorroidária',g:'Urinário e abdome',f:36,t:`S: DOR ANAL E ___ (SANGRAMENTO VIVO NO PAPEL / NÓDULO PERIANAL) HÁ ___ DIAS. HÁBITO INTESTINAL: ___ (CONSTIPAÇÃO). NEGA PERDA DE PESO E ALTERAÇÃO RECENTE DO HÁBITO.
+O: ${RAP_GERAL}
+INSPEÇÃO ANAL: ___ (MAMILO HEMORROIDÁRIO EXTERNO / INTERNO PROLAPSADO REDUTÍVEL), SEM SINAIS DE TROMBOSE OU NECROSE, SEM ABAULAMENTO OU FLUTUAÇÃO.
+A: DOENÇA HEMORROIDÁRIA (K64.9).
+P: FIBRAS, ÁGUA, BANHO DE ASSENTO, ANALGESIA. > 45 ANOS OU ANEMIA OU ALTERAÇÃO DO HÁBITO: COLONOSCOPIA.
+RECEITA (SIMPLES):
+1) BANHO DE ASSENTO COM ÁGUA MORNA 10–15 MIN, 2–3X/DIA.
+2) PARACETAMOL 500 MG — 1 A 2 CP VO DE 6/6 H SE DOR.
+3) POMADA DE LIDOCAÍNA + HIDROCORTISONA (COMPRA) — APLICAR 2–3X/DIA POR ATÉ 7 DIAS.
+4) FIBRAS 25–30 G/DIA E 2 L DE ÁGUA; LACTULOSE 15 ML VO 1X/DIA SE CONSTIPAÇÃO. [NÃO CONFERIDA]
+RETORNO: SANGRAMENTO GRANDE, DOR MUITO FORTE COM NÓDULO ROXO E DURO, FEBRE COM INCHAÇO PERIANAL.`}
+];
+const EXAMES_PAC=[
+{id:'checkup',n:'Check-up adulto (rastreio)',t:`SOLICITO:
+HEMOGRAMA COMPLETO
+GLICEMIA DE JEJUM E HEMOGLOBINA GLICADA
+COLESTEROL TOTAL E FRAÇÕES, TRIGLICERÍDEOS
+CREATININA
+EAS (URINA TIPO I)
+SOROLOGIAS: ANTI-HIV, VDRL (OU TESTE RÁPIDO DE SÍFILIS), HBSAG, ANTI-HCV
+INDICAÇÃO CLÍNICA: RASTREIO / AVALIAÇÃO PERIÓDICA.`},
+{id:'has',n:'Hipertensão (inicial e anual)',t:`SOLICITO:
+CREATININA (COM TFG), POTÁSSIO, SÓDIO
+EAS (URINA TIPO I)
+RELAÇÃO ALBUMINA/CREATININA EM AMOSTRA ISOLADA DE URINA
+GLICEMIA DE JEJUM E HEMOGLOBINA GLICADA
+COLESTEROL TOTAL E FRAÇÕES, TRIGLICERÍDEOS
+ÁCIDO ÚRICO
+ELETROCARDIOGRAMA
+INDICAÇÃO CLÍNICA: HIPERTENSÃO ARTERIAL — ACOMPANHAMENTO (I10).`},
+{id:'dm',n:'Diabetes (seguimento)',t:`SOLICITO:
+HEMOGLOBINA GLICADA E GLICEMIA DE JEJUM
+CREATININA (COM TFG), POTÁSSIO
+RELAÇÃO ALBUMINA/CREATININA EM AMOSTRA ISOLADA DE URINA
+EAS (URINA TIPO I)
+COLESTEROL TOTAL E FRAÇÕES, TRIGLICERÍDEOS
+VITAMINA B12 (SE METFORMINA HÁ MAIS DE 4 ANOS OU NEUROPATIA)
+ELETROCARDIOGRAMA (ANUAL)
+ENCAMINHO PARA FUNDO DE OLHO (ANUAL).
+INDICAÇÃO CLÍNICA: DIABETES MELITO TIPO 2 — ACOMPANHAMENTO (E11.9).`},
+{id:'edema',n:'Edema de membros inferiores',t:`SOLICITO:
+HEMOGRAMA COMPLETO
+SÓDIO, POTÁSSIO, MAGNÉSIO, UREIA, CREATININA
+ALBUMINA SÉRICA
+TGO, TGP
+TSH
+EAS (URINA TIPO I) E RELAÇÃO PROTEÍNA/CREATININA EM URINA ISOLADA
+NT-PROBNP (OU BNP), SE DISPONÍVEL
+ELETROCARDIOGRAMA
+SE ASSIMÉTRICO: DOPPLER VENOSO DE MMII.
+INDICAÇÃO CLÍNICA: EDEMA DE MMII A ESCLARECER (R60.0).`},
+{id:'anemia',n:'Anemia / cansaço',t:`SOLICITO:
+HEMOGRAMA COMPLETO E CONTAGEM DE RETICULÓCITOS
+FERRITINA, FERRO SÉRICO, SATURAÇÃO DA TRANSFERRINA
+VITAMINA B12 E ÁCIDO FÓLICO
+CREATININA
+TSH
+TGO, TGP
+GLICEMIA DE JEJUM
+EAS (URINA TIPO I)
+PARASITOLÓGICO DE FEZES
+INDICAÇÃO CLÍNICA: ANEMIA / FADIGA A ESCLARECER (D64.9 / R53).`},
+{id:'abdome',n:'Dor abdominal (PA)',t:`SOLICITO:
+HEMOGRAMA COMPLETO, PCR
+AMILASE, LIPASE
+TGO, TGP, FOSFATASE ALCALINA, GAMA-GT, BILIRRUBINAS
+SÓDIO, POTÁSSIO, UREIA, CREATININA
+EAS (URINA TIPO I)
+BETA-HCG (MULHER EM IDADE FÉRTIL)
+ELETROCARDIOGRAMA (EPIGASTRALGIA EM > 40 ANOS OU FATOR DE RISCO CV)
+INDICAÇÃO CLÍNICA: DOR ABDOMINAL A ESCLARECER (R10.4).`},
+{id:'dengue',n:'Dengue / febre aguda',t:`SOLICITO:
+HEMOGRAMA COMPLETO COM PLAQUETAS (HEMATÓCRITO)
+NS1 (ATÉ O 5º DIA) OU SOROLOGIA IGM PARA DENGUE (A PARTIR DO 6º DIA)
+TGO, TGP
+ALBUMINA (GRUPO C/D)
+UREIA, CREATININA, SÓDIO, POTÁSSIO (GRUPO C/D)
+NOTIFICAÇÃO COMPULSÓRIA REALIZADA.
+INDICAÇÃO CLÍNICA: SUSPEITA DE DENGUE (A90).`},
+{id:'itu',n:'ITU complicada / pielonefrite',t:`SOLICITO:
+EAS (URINA TIPO I)
+UROCULTURA COM ANTIBIOGRAMA (ANTES DO ANTIBIÓTICO)
+HEMOGRAMA COMPLETO, PCR
+UREIA, CREATININA
+BETA-HCG (MULHER EM IDADE FÉRTIL)
+USG DE RINS E VIAS URINÁRIAS (HOMEM, RECORRÊNCIA, SEM MELHORA EM 72 H).
+INDICAÇÃO CLÍNICA: INFECÇÃO DO TRATO URINÁRIO (N39.0).`},
+{id:'anticoag',n:'Antes de anticoagular / varfarina',t:`SOLICITO:
+HEMOGRAMA COMPLETO
+TP COM INR E TTPA
+CREATININA (COM CLEARANCE)
+TGO, TGP
+ELETROCARDIOGRAMA
+INDICAÇÃO CLÍNICA: AVALIAÇÃO PRÉ-ANTICOAGULAÇÃO (Z79.0).`},
+{id:'ist',n:'IST / exposição de risco',t:`SOLICITO:
+TESTE RÁPIDO OU SOROLOGIA: ANTI-HIV
+TESTE RÁPIDO DE SÍFILIS / VDRL
+HBSAG, ANTI-HBS
+ANTI-HCV
+BETA-HCG (MULHER EM IDADE FÉRTIL)
+INDICAÇÃO CLÍNICA: RASTREIO DE IST (Z11.3).`},
+{id:'tireoide',n:'Tireoide',t:`SOLICITO:
+TSH
+T4 LIVRE
+ANTI-TPO (SE TSH ALTERADO)
+INDICAÇÃO CLÍNICA: AVALIAÇÃO DE FUNÇÃO TIREOIDIANA (E07.9).`},
+{id:'litio',n:'Lítio (início e 6/6 meses)',t:`SOLICITO:
+LITEMIA (12 H APÓS A ÚLTIMA DOSE; 5–7 DIAS APÓS AJUSTE)
+CREATININA (COM TFG), UREIA, SÓDIO
+TSH
+CÁLCIO
+ELETROCARDIOGRAMA (> 40 ANOS OU CARDIOPATIA)
+BETA-HCG (MULHER EM IDADE FÉRTIL)
+INDICAÇÃO CLÍNICA: MONITORIZAÇÃO DE CARBONATO DE LÍTIO (Z51.8).`}
+];
+const RAP_GRUPOS=['Respiratório','Urinário e abdome','Dor','Olhos e pele','Crônicos'];
+function rapEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function rapCard(tit,txt,ficha){
+  return `<div class="card rap-card"><h3>${rapEsc(tit)}</h3><textarea id="rap-ta" rows="18" spellcheck="false">${rapEsc(txt.toUpperCase())}</textarea><div class="pront-bt"><button type="button" class="cp2" id="rap-cp">Copiar</button> <button type="button" class="cp2" id="rap-rs">Restaurar modelo</button>${ficha?` <a class="cp2 rap-lk" href="#ficha-${ficha}">Abrir ficha ${ficha}</a>`:''}</div><p class="note">Complete os ___ e apague o que não se aplica. Modelo para adulto; criança: abra a ficha (doses por peso). Revise antes de colar no prontuário.</p></div>`;
+}
+function renderRapida(sel){
+  const m=RAPIDA.find(x=>'rapida-'+x.id===sel), e=EXAMES_PAC.find(x=>'rapida-ex-'+x.id===sel);
+  const chips=(arr,pre)=>arr.map(x=>`<a class="rap-chip${('rapida-'+pre+x.id)===sel?' on':''}" href="#rapida-${pre}${x.id}">${rapEsc(x.n)}</a>`).join('');
+  let h=`<h2>⚡ Ficha rápida</h2><p class="note">Modelos curtos em caixa alta para colar no prontuário: evolução SOAP, receita e sinais de retorno. Receitas pela REMUME de Goioerê 2022: <b>(COMPRA)</b> = fora da lista; <b>(FARMÁCIA POPULAR)</b> = grátis no programa. Doses das fichas (conferidas no WeMEDS), exceto as marcadas [NÃO CONFERIDA].</p>`;
+  h+=`<input type="search" id="rap-q" class="rap-q" placeholder="Filtrar: sinusite, dor nas costas, exames de diabetes…" autocomplete="off">`;
+  if(m) h+=rapCard(m.n,m.t,m.f);
+  if(e) h+=rapCard('Pacote de exames — '+e.n,e.t,0);
+  h+=`<div id="rap-list">`;
+  RAP_GRUPOS.forEach(g=>{const it=RAPIDA.filter(x=>x.g===g); h+=`<h3 class="rap-g">${g}</h3><div class="rap-chips">${chips(it,'')}</div>`;});
+  h+=`<h3 class="rap-g">🧪 Pacotes de exames</h3><div class="rap-chips">${chips(EXAMES_PAC,'ex-')}</div></div>`;
+  $('#main').innerHTML=h;
+  const ta=document.getElementById('rap-ta');
+  if(ta){ const orig=ta.value;
+    document.getElementById('rap-cp').addEventListener('click',async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText(ta.value);b.textContent='Copiado';}catch(_){ta.select();b.textContent='Selecione e copie';}setTimeout(()=>b.textContent='Copiar',1800);});
+    document.getElementById('rap-rs').addEventListener('click',()=>{ta.value=orig;});
+  }
+  const q=document.getElementById('rap-q');
+  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const SIN={costas:'lombalgia',coluna:'lombalgia',garganta:'faringite',gripe:'resfriado',nariz:'sinusite',ouvido:'otite',olho:'conjuntivite',xixi:'cistite',urina:'cistite',barriga:'diarreia',estomago:'dispepsia',azia:'dispepsia',cabeca:'cefaleia',tornozelo:'entorse',pedra:'colica',rim:'colica',coceira:'prurido',sarna:'escabiose',fungo:'micose',corrimento:'candidiase',pressao:'pa elevada',receita:'renovacao',panico:'ansiedade',tontura:'vppb',vertigem:'vppb',sangue:'hemorroida'};
+  q.addEventListener('input',()=>{const v=norm(q.value.trim()); const ws=v.split(/\s+/).filter(Boolean).map(w=>SIN[w]?norm(SIN[w]):w);
+    document.querySelectorAll('#rap-list .rap-chip').forEach(a=>{const t=norm(a.textContent+' '+a.getAttribute('href')); a.hidden=ws.length>0&&!ws.some(w=>t.includes(w)||w.split(' ').every(p=>t.includes(p)));});
+    document.querySelectorAll('#rap-list .rap-chips').forEach(d=>{const any=[...d.querySelectorAll('.rap-chip')].some(a=>!a.hidden); d.hidden=!any; d.previousElementSibling.hidden=!any;});
+  });
+  if(m||e) scrollTo(0,0);
+}
+
 /* Prescrição de internação por patologia — sequência lógica fixa.
    Base: exemplos de prescrição hospitalar do WeMEDS (conferidos em 12/11/2026) + diretrizes das fichas.
    Cada modelo: {l, setor, ped?, fonte, nota, it:(w,p)=>[[grupo, texto], ...]} */
@@ -5286,7 +5664,7 @@ function renderFicha(id){
   const hasInt=!!INTERN[f.num];
   let html=`<article>`;
   html+=`<span class="modechip">${mode==='ubs'?'UBS':'Pronto atendimento'}${inMode(f)?'':' · fora da lista deste local'}</span>`;
-  if(f===FICHAS[0]&&typeof fichaSearchBox==='function') html+=fichaSearchBox(); /* busca também na tela inicial (celular) */
+  if(f===FICHAS[0]&&typeof fichaSearchBox==='function') html+=fichaSearchBox(); if(f===FICHAS[0]&&typeof renderRapida==='function') html+='<p style="margin:8px 0 4px"><a class="rap-chip" href="#rapida">⚡ Ficha rápida (modelos em caixa alta) e pacotes de exames</a></p>'; /* busca também na tela inicial (celular) */
   html+=`<h1>${f.title}</h1>`+notifTag(f.num)+cityPanel((f.html||'').replace(/<[^>]+>/g,' ')+' '+(f.text||''));
   if(f.num!=null&&f.title!=='Referências e pendências'){
     html+=`<div class="subtabs" role="tablist"><button type="button" data-s="conduta" role="tab">Conduta</button><button type="button" data-s="presc" role="tab">Prescrição${hasInt?' <span class="pill" style="font-size:10px;padding:1px 6px">internação</span>':''}</button><button type="button" data-s="pront" role="tab">Prontuário</button></div>`;
@@ -5561,6 +5939,7 @@ function route(){
   markECG(h==='ecg');
   if(h==='ecg'){ cur='ecg'; renderECG(); return; }
   if(h==='guia-atb'){ if(view!=='fichas') setView('fichas'); cur='guia-atb'; $('#main').innerHTML=renderGuiaATB(); guiaATBInit(); markNav(); scrollTo(0,0); return; }
+  if(h==='rapida'||h.startsWith('rapida-')){ if(view!=='fichas') setView('fichas'); cur=h; renderRapida(h); markNav(); return; }
   if(h==='notificacao'){ if(view!=='fichas') setView('fichas'); cur='notificacao'; $('#main').innerHTML=renderNotif(); markNav(); return; }
   if(h==='queixas'){ if(view!=='fichas') setView('fichas'); cur='queixas'; $('#main').innerHTML=areaIndex('Fichas por área',`${FICHAS.filter(f=>f.num&&inMode(f)).length} fichas de queixas e doenças separadas por área (modo ${mode==='ubs'?'UBS':'pronto atendimento'}). Toque na ficha para abrir. 🔔 = notificação compulsória (<a href="#notificacao">ver lista</a>).`,FICH_AREAS(),f=>f.id,f=>f.num+'. '+f.short+(NOTIF[f.num]?' '+notifTag(f.num,1):'')).replace('</p>','</p>'+fichaSearchBox()); fichaSearchInit(); markNav(); return; }
   if(h==='fluxogramas'){ if(mode!=='ubs') setMode('ubs',true); if(view!=='flow') setView('flow'); cur='fluxogramas'; $('#main').innerHTML=areaIndex('Fluxogramas','Fluxogramas da UBS separados por área.',byArea(FLOWS,'a',FLOW_ORDER),f=>'flow-'+f.id,f=>f.n); markNav(); return; }
