@@ -3589,6 +3589,9 @@ ELETROCARDIOGRAMA (> 40 ANOS OU CARDIOPATIA)
 BETA-HCG (MULHER EM IDADE FÉRTIL)
 INDICAÇÃO CLÍNICA: MONITORIZAÇÃO DE CARBONATO DE LÍTIO (Z51.8).`}
 ];
+const RAP_FECHO=`ORIENTAÇÕES GERAIS: HIDRATAÇÃO, REPOUSO RELATIVO E ALIMENTAÇÃO CONFORME TOLERÂNCIA.
+SINAIS DE ALARME — PROCURAR O PRONTO ATENDIMENTO IMEDIATAMENTE SE: FEBRE ≥ 39 °C OU QUE PERSISTE POR MAIS DE 48–72 H, FALTA DE AR, DOR NO PEITO, DESMAIO, CONFUSÃO OU SONOLÊNCIA EXCESSIVA, VÔMITOS QUE IMPEDEM ALIMENTAÇÃO OU MEDICAÇÃO, SANGRAMENTOS, URINAR MUITO POUCO, PIORA DO QUADRO OU AUSÊNCIA DE MELHORA.
+ORIENTO PACIENTE (E ACOMPANHANTE) QUANTO AO USO CORRETO DOS MEDICAMENTOS PRESCRITOS (DOSE, HORÁRIO, DURAÇÃO E POSSÍVEIS EFEITOS ADVERSOS) E AOS SINAIS DE ALARME. O MESMO REFERE COMPREENSÃO E CONCORDA COM A CONDUTA.`;
 const RAP_GRUPOS=['Respiratório','Urinário e abdome','Dor','Olhos e pele','Crônicos'];
 function rapEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function rapCard(tit,txt,ficha){
@@ -3599,7 +3602,7 @@ function renderRapida(sel){
   const chips=(arr,pre)=>arr.map(x=>`<a class="rap-chip${('rapida-'+pre+x.id)===sel?' on':''}" href="#rapida-${pre}${x.id}">${rapEsc(x.n)}</a>`).join('');
   let h=`<h2>⚡ Ficha rápida</h2><p class="note">Modelos curtos em caixa alta para colar no prontuário: evolução SOAP, receita e sinais de retorno. Receitas pela REMUME de Goioerê 2022: <b>(COMPRA)</b> = fora da lista; <b>(FARMÁCIA POPULAR)</b> = grátis no programa. Doses das fichas (conferidas no WeMEDS), exceto as marcadas [NÃO CONFERIDA].</p>`;
   h+=`<input type="search" id="rap-q" class="rap-q" placeholder="Filtrar: sinusite, dor nas costas, exames de diabetes…" autocomplete="off">`;
-  if(m) h+=rapCard(m.n,m.t,m.f);
+  if(m) h+=rapCard(m.n,m.t+'\n'+RAP_FECHO,m.f);
   if(e) h+=rapCard('Pacote de exames — '+e.n,e.t,0);
   h+=`<div id="rap-list">`;
   RAP_GRUPOS.forEach(g=>{const it=RAPIDA.filter(x=>x.g===g); h+=`<h3 class="rap-g">${g}</h3><div class="rap-chips">${chips(it,'')}</div>`;});
