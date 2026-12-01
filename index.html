@@ -3443,7 +3443,21 @@ RECEITA (SIMPLES):
 2) PARACETAMOL 500 MG — 1 A 2 CP VO DE 6/6 H SE DOR.
 3) POMADA DE LIDOCAÍNA + HIDROCORTISONA (COMPRA) — APLICAR 2–3X/DIA POR ATÉ 7 DIAS.
 4) FIBRAS 25–30 G/DIA E 2 L DE ÁGUA; LACTULOSE 15 ML VO 1X/DIA SE CONSTIPAÇÃO. [NÃO CONFERIDA]
-RETORNO: SANGRAMENTO GRANDE, DOR MUITO FORTE COM NÓDULO ROXO E DURO, FEBRE COM INCHAÇO PERIANAL.`}
+RETORNO: SANGRAMENTO GRANDE, DOR MUITO FORTE COM NÓDULO ROXO E DURO, FEBRE COM INCHAÇO PERIANAL.`},
+{id:'cognicao',n:'Queixa de esquecimento (idoso)',g:'Crônicos',f:0,t:`S: QUEIXA DE ESQUECIMENTO HÁ ___ (INÍCIO INSIDIOSO / RÁPIDO), RELATADO POR ___. ESCOLARIDADE: ___ ANOS. PERDE OBJETOS ___, REPETE PERGUNTAS ___, DIFICULDADE COM DINHEIRO/REMÉDIOS ___. HUMOR ___, SONO ___, ÁLCOOL ___. QUEDAS ___. EM USO DE: ___.
+O: ${RAP_GERAL} ${RAP_SV}
+NEURO: SEM DÉFICIT FOCAL, MARCHA ___. MEEM ___/30 (CORTE PARA A ESCOLARIDADE: ___). TESTE DO RELÓGIO ___. FLUÊNCIA VERBAL (ANIMAIS/1 MIN) ___. GDS-15 ___. KATZ ___ / LAWTON ___ / PFEFFER ___.
+A: COMPROMETIMENTO COGNITIVO A ESCLARECER (R41.3).
+P:
+1) RASTREIO DE CAUSAS REVERSÍVEIS (PACOTE DE EXAMES "DECLÍNIO COGNITIVO") E TC DE CRÂNIO SEM CONTRASTE.
+2) REVISÃO DE MEDICAÇÕES (BEERS): SUSPENDER/REDUZIR ANTICOLINÉRGICOS, BENZODIAZEPÍNICOS, ANTI-HISTAMÍNICOS DE 1ª GERAÇÃO, AMITRIPTILINA, RELAXANTES MUSCULARES, OPIOIDES.
+3) AVALIAR AUDIÇÃO, VISÃO, SONO (APNEIA) E DEPRESSÃO.
+4) CONTROLE DE PA, GLICEMIA E LIPÍDIOS; ATIVIDADE FÍSICA; ESTÍMULO COGNITIVO E CONVÍVIO SOCIAL.
+5) SEGURANÇA: MEDICAÇÕES SUPERVISIONADAS, FOGÃO, DIREÇÃO, FINANÇAS, QUEDAS. CUIDADOR: ___.
+6) ENCAMINHO À NEUROLOGIA/GERIATRIA COM EXAMES (PRIORIDADE SE PROGRESSÃO RÁPIDA, SINAL FOCAL, MARCHA + INCONTINÊNCIA, DELIRIUM, ALUCINAÇÕES, TCE OU INÍCIO < 65 ANOS).
+SEM ANTICOLINESTERÁSICO ANTES DO DIAGNÓSTICO. B12 BAIXA: REPOR NA UBS (FICHA 94).
+RETORNO NA UBS COM EXAMES EM ___ SEMANAS.
+RETORNO NA HORA: CONFUSÃO DE INÍCIO SÚBITO, SONOLÊNCIA, FEBRE, QUEDA COM BATIDA NA CABEÇA, FRAQUEZA OU FALA ENROLADA.`}
 ];
 const EXAMES_PAC=[
 {id:'checkup',n:'Check-up adulto (rastreio)',t:`SOLICITO:
@@ -3520,6 +3534,17 @@ UREIA, CREATININA
 BETA-HCG (MULHER EM IDADE FÉRTIL)
 USG DE RINS E VIAS URINÁRIAS (HOMEM, RECORRÊNCIA, SEM MELHORA EM 72 H).
 INDICAÇÃO CLÍNICA: INFECÇÃO DO TRATO URINÁRIO (N39.0).`},
+{id:'cognitivo',n:'Declínio cognitivo',t:`SOLICITO:
+HEMOGRAMA COMPLETO
+TSH
+VITAMINA B12 E ÁCIDO FÓLICO
+GLICEMIA DE JEJUM E HEMOGLOBINA GLICADA
+CREATININA, SÓDIO, CÁLCIO
+TGO, TGP, ALBUMINA
+VDRL (OU TESTE RÁPIDO DE SÍFILIS)
+ANTI-HIV
+TOMOGRAFIA DE CRÂNIO SEM CONTRASTE (OU RESSONÂNCIA MAGNÉTICA)
+INDICAÇÃO CLÍNICA: COMPROMETIMENTO COGNITIVO A ESCLARECER (R41.3).`},
 {id:'anticoag',n:'Antes de anticoagular / varfarina',t:`SOLICITO:
 HEMOGRAMA COMPLETO
 TP COM INR E TTPA
@@ -3571,7 +3596,7 @@ function renderRapida(sel){
   }
   const q=document.getElementById('rap-q');
   const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-  const SIN={costas:'lombalgia',coluna:'lombalgia',garganta:'faringite',gripe:'resfriado',nariz:'sinusite',ouvido:'otite',olho:'conjuntivite',xixi:'cistite',urina:'cistite',barriga:'diarreia',estomago:'dispepsia',azia:'dispepsia',cabeca:'cefaleia',tornozelo:'entorse',pedra:'colica',rim:'colica',coceira:'prurido',sarna:'escabiose',fungo:'micose',corrimento:'candidiase',pressao:'pa elevada',receita:'renovacao',panico:'ansiedade',tontura:'vppb',vertigem:'vppb',sangue:'hemorroida'};
+  const SIN={costas:'lombalgia',coluna:'lombalgia',garganta:'faringite',gripe:'resfriado',nariz:'sinusite',ouvido:'otite',olho:'conjuntivite',xixi:'cistite',urina:'cistite',barriga:'diarreia',estomago:'dispepsia',azia:'dispepsia',cabeca:'cefaleia',tornozelo:'entorse',pedra:'colica',rim:'colica',coceira:'prurido',sarna:'escabiose',fungo:'micose',corrimento:'candidiase',pressao:'pa elevada',receita:'renovacao',panico:'ansiedade',memoria:'esquecimento',esquecimento:'esquecimento',demencia:'esquecimento',alzheimer:'esquecimento',tontura:'vppb',vertigem:'vppb',sangue:'hemorroida'};
   q.addEventListener('input',()=>{const v=norm(q.value.trim()); const ws=v.split(/\s+/).filter(Boolean).map(w=>SIN[w]?norm(SIN[w]):w);
     document.querySelectorAll('#rap-list .rap-chip').forEach(a=>{const t=norm(a.textContent+' '+a.getAttribute('href')); a.hidden=ws.length>0&&!ws.some(w=>t.includes(w)||w.split(' ').every(p=>t.includes(p)));});
     document.querySelectorAll('#rap-list .rap-chips').forEach(d=>{const any=[...d.querySelectorAll('.rap-chip')].some(a=>!a.hidden); d.hidden=!any; d.previousElementSibling.hidden=!any;});
