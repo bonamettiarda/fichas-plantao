@@ -3375,6 +3375,22 @@ RECEITA (SIMPLES):
 3) DEXCLORFENIRAMINA 2 MG — 1 CP VO À NOITE SE COCEIRA, POR ATÉ 7 DIAS. [NÃO CONFERIDA]
 ORIENTO QUE A COCEIRA PODE DURAR 2–4 SEMANAS APÓS A CURA.
 RETORNO: FERIDAS COM PUS OU CROSTAS AMARELADAS, FEBRE.`},
+{id:'impetigo',n:'Impetigo crostoso',g:'Olhos e pele',f:26,t:`S: LESÕES EM ___ (FACE / PERIORAL / NARINAS / MEMBROS) HÁ ___ DIAS, INICIARAM COMO BOLHAS/PÚSTULAS PEQUENAS QUE ROMPERAM E FORMARAM CROSTAS, COM PRURIDO ___. FEBRE ___. CONTACTANTES COM LESÕES ___. DERMATOSE PRÉVIA (ESCABIOSE, DERMATITE, PICADAS) ___. PESO: ___ KG. ALERGIAS: ___.
+O: ${RAP_GERAL} ${RAP_SV}
+PELE: LESÕES ERITEMATOSAS COM CROSTAS MELICÉRICAS (AMARELADAS) EM ___, Nº ___, ÁREA ___. SEM CELULITE AO REDOR, SEM ABSCESSO. LINFONODOS REGIONAIS ___. SEM EDEMA PALPEBRAL.
+A: IMPETIGO NÃO BOLHOSO (CROSTOSO) ___ (LOCALIZADO / EXTENSO) (L01.0).
+P: LIMPEZA E REMOÇÃO DAS CROSTAS, ANTIBIÓTICO TÓPICO SE LOCALIZADO; ORAL SE EXTENSO (> 5 LESÕES OU VÁRIAS ÁREAS), SURTO OU SINTOMAS SISTÊMICOS. TRATAR A DERMATOSE DE BASE (ESCABIOSE?). AFASTAR DA ESCOLA/CRECHE ATÉ 24 H DE ANTIBIÓTICO.
+RECEITA (ANTIMICROBIANO, 2 VIAS):
+1) LAVAR AS LESÕES COM ÁGUA E SABÃO 2–3X/DIA, AMOLECER E REMOVER AS CROSTAS COM GAZE E SORO FISIOLÓGICO ANTES DA POMADA.
+LOCALIZADO:
+2) MUPIROCINA 2% POMADA (COMPRA) — APLICAR NAS LESÕES DE 8/8 H POR 5 DIAS.
+   PELA REMUME: NEOMICINA + BACITRACINA POMADA — APLICAR DE 8/8 H POR 5 A 7 DIAS (MENOS EFICAZ; PODE CAUSAR DERMATITE DE CONTATO). [NÃO CONFERIDA]
+EXTENSO:
+2) ADULTO: CEFALEXINA 500 MG — 1 CP VO DE 6/6 H POR 7 DIAS (28 CP).
+   CRIANÇA: CEFALEXINA SUSPENSÃO 250 MG/5 ML — 50 MG/KG/DIA DE 6/6 H POR 7 DIAS (MÁX. 500 MG/DOSE).
+   CONTA: ___ KG × 12,5 MG = ___ MG POR DOSE ÷ 50 MG/ML = ___ ML DE 6/6 H (EX.: 20 KG = 5 ML). DUPLA CHECAGEM.
+ORIENTO UNHAS CURTAS, NÃO COÇAR, TOALHA E ROUPAS INDIVIDUAIS, LAVAR AS MÃOS.
+RETORNO: FEBRE, VERMELHIDÃO QUENTE QUE ESPALHA, SEM MELHORA EM 3 DIAS. NAS 1–3 SEMANAS SEGUINTES: INCHAÇO NO ROSTO OU NAS PERNAS, URINA ESCURA (COR DE COCA-COLA) OU URINAR POUCO (GLOMERULONEFRITE).`},
 {id:'micose',n:'Micose de pele (tinha)',g:'Olhos e pele',f:40,t:`S: LESÃO PRURIGINOSA EM ___ HÁ ___ SEMANAS, COM CRESCIMENTO CENTRÍFUGO.
 O: ${RAP_GERAL}
 PLACA ERITEMATOSA ___ COM BORDA DESCAMATIVA ATIVA E CENTRO CLARO EM ___. SEM SINAIS DE INFECÇÃO SECUNDÁRIA.
@@ -3596,7 +3612,7 @@ function renderRapida(sel){
   }
   const q=document.getElementById('rap-q');
   const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-  const SIN={costas:'lombalgia',coluna:'lombalgia',garganta:'faringite',gripe:'resfriado',nariz:'sinusite',ouvido:'otite',olho:'conjuntivite',xixi:'cistite',urina:'cistite',barriga:'diarreia',estomago:'dispepsia',azia:'dispepsia',cabeca:'cefaleia',tornozelo:'entorse',pedra:'colica',rim:'colica',coceira:'prurido',sarna:'escabiose',fungo:'micose',corrimento:'candidiase',pressao:'pa elevada',receita:'renovacao',panico:'ansiedade',memoria:'esquecimento',esquecimento:'esquecimento',demencia:'esquecimento',alzheimer:'esquecimento',tontura:'vppb',vertigem:'vppb',sangue:'hemorroida'};
+  const SIN={costas:'lombalgia',coluna:'lombalgia',garganta:'faringite',gripe:'resfriado',nariz:'sinusite',ouvido:'otite',olho:'conjuntivite',xixi:'cistite',urina:'cistite',barriga:'diarreia',estomago:'dispepsia',azia:'dispepsia',cabeca:'cefaleia',tornozelo:'entorse',pedra:'colica',rim:'colica',coceira:'prurido',sarna:'escabiose',fungo:'micose',crosta:'impetigo',ferida:'impetigo',piodermite:'impetigo',corrimento:'candidiase',pressao:'pa elevada',receita:'renovacao',panico:'ansiedade',memoria:'esquecimento',esquecimento:'esquecimento',demencia:'esquecimento',alzheimer:'esquecimento',tontura:'vppb',vertigem:'vppb',sangue:'hemorroida'};
   q.addEventListener('input',()=>{const v=norm(q.value.trim()); const ws=v.split(/\s+/).filter(Boolean).map(w=>SIN[w]?norm(SIN[w]):w);
     document.querySelectorAll('#rap-list .rap-chip').forEach(a=>{const t=norm(a.textContent+' '+a.getAttribute('href')); a.hidden=ws.length>0&&!ws.some(w=>t.includes(w)||w.split(' ').every(p=>t.includes(p)));});
     document.querySelectorAll('#rap-list .rap-chips').forEach(d=>{const any=[...d.querySelectorAll('.rap-chip')].some(a=>!a.hidden); d.hidden=!any; d.previousElementSibling.hidden=!any;});
