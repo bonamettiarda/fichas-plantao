@@ -3594,8 +3594,11 @@ SINAIS DE ALARME — PROCURAR O PRONTO ATENDIMENTO IMEDIATAMENTE SE: FEBRE ≥ 3
 ORIENTO PACIENTE (E ACOMPANHANTE) QUANTO AO USO CORRETO DOS MEDICAMENTOS PRESCRITOS (DOSE, HORÁRIO, DURAÇÃO E POSSÍVEIS EFEITOS ADVERSOS) E AOS SINAIS DE ALARME. O MESMO REFERE COMPREENSÃO E CONCORDA COM A CONDUTA.`;
 const RAP_GRUPOS=['Respiratório','Urinário e abdome','Dor','Olhos e pele','Crônicos'];
 function rapEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+/* Uma linha em branco entre cada item (pedido dele, 02/12/2026); linhas de continuação (recuadas) ficam coladas ao item. */
+function rapEspaco(t){ return String(t).split('\n').filter(l=>l.trim()!=='').map((l,i)=>(i===0||/^\s/.test(l))?l:'\n'+l).join('\n'); }
 function rapCard(tit,txt,ficha){
-  return `<div class="card rap-card"><h3>${rapEsc(tit)}</h3><textarea id="rap-ta" rows="18" spellcheck="false">${rapEsc(txt.toUpperCase())}</textarea><div class="pront-bt"><button type="button" class="cp2" id="rap-cp">Copiar</button> <button type="button" class="cp2" id="rap-rs">Restaurar modelo</button>${ficha?` <a class="cp2 rap-lk" href="#ficha-${ficha}">Abrir ficha ${ficha}</a>`:''}</div><p class="note">Complete os ___ e apague o que não se aplica. Modelo para adulto; criança: abra a ficha (doses por peso). Revise antes de colar no prontuário.</p></div>`;
+  txt=rapEspaco(txt);
+  return `<div class="card rap-card"><h3>${rapEsc(tit)}</h3><textarea id="rap-ta" rows="24" spellcheck="false">${rapEsc(txt.toUpperCase())}</textarea><div class="pront-bt"><button type="button" class="cp2" id="rap-cp">Copiar</button> <button type="button" class="cp2" id="rap-rs">Restaurar modelo</button>${ficha?` <a class="cp2 rap-lk" href="#ficha-${ficha}">Abrir ficha ${ficha}</a>`:''}</div><p class="note">Complete os ___ e apague o que não se aplica. Modelo para adulto; criança: abra a ficha (doses por peso). Revise antes de colar no prontuário.</p></div>`;
 }
 function renderRapida(sel){
   const m=RAPIDA.find(x=>'rapida-'+x.id===sel), e=EXAMES_PAC.find(x=>'rapida-ex-'+x.id===sel);
